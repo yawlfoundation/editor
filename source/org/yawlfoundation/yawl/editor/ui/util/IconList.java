@@ -170,9 +170,16 @@ public class IconList {
                 while (enu.hasMoreElements()) {
                     JarEntry entry = (JarEntry) enu.nextElement();
                     if (entry != null && entry.getName().endsWith(".png")) {
-                        BufferedImage image = ImageIO.read(jarFile.getInputStream(entry));
-                        addIcon(entry.getName(), new ImageIcon(image),
-                                getScaledIcon(image, 12));
+                        try {
+                            BufferedImage image = ImageIO.read(jarFile.getInputStream(entry));
+                            if (image != null) {          // null if unreadable
+                                addIcon(entry.getName(), new ImageIcon(image),
+                                        getScaledIcon(image, 12));
+                            }
+                        }
+                        catch (Exception e) {
+                            // ignore this icon, continue loading the rest
+                        }
                     }
                 }
             }
@@ -197,10 +204,12 @@ public class IconList {
                     for (File file : externals) {
                         try {
                             BufferedImage image = ImageIO.read(file);
-                            addIcon(file.getName(), new ImageIcon(image),
-                                    getScaledIcon(image, 12));
+                            if (image != null) {          // null if unreadable
+                                addIcon(file.getName(), new ImageIcon(image),
+                                        getScaledIcon(image, 12));
+                            }
                         }
-                        catch (IOException ioe) {
+                        catch (Exception e) {
                             // ignore this file
                         }
                     }
